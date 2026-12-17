@@ -1,43 +1,42 @@
-# QueueDesk — Smart Appointment & Queue Management System
+# StockWise — Inventory Forecasting & Purchase Management
 
 ## Overview
 
-QueueDesk is a full-stack application for managing scheduled appointments and customer queues. It connects customers, service staff and administrators through role-specific workflows.
+StockWise is a full-stack inventory application for tracking stock movements, managing suppliers and purchase orders, and estimating future stock requirements.
 
 ## Features
 
-- Customer registration, half-hour appointment booking and cancellation
-- Check-in on the appointment date
-- Staff queue management and visit completion
-- Administrative service management
-- JWT bearer authentication and BCrypt password hashing
-- Queue refresh every five seconds
+- Supplier and product management
+- Purchase order creation and receipt
+- Stock-in and stock-out recording
+- Atomic stock updates when receiving purchase orders
+- Admin and staff access roles
+- Demand forecasting using a 30-day moving average
 
 ## Technology Stack
 
-Java 21, Spring Boot, React, Vite, MySQL, JWT, BCrypt, Maven.
+Java 21, Spring Boot 3.5.8, Spring Security, JWT, JPA, MySQL, React, Recharts, Maven.
 
 ## Local Setup (Windows)
 
-Prerequisites: Java 21, MySQL 8, Node.js 22+, Maven 3.9+ (or Maven Wrapper), Git.
+Prerequisites: Java 21, MySQL, Node.js and npm, Maven or Maven Wrapper, Git.
 
 Create the database in MySQL:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS queuedesk_db;
+CREATE DATABASE IF NOT EXISTS inventory_db;
 ```
 
 From the repository root, configure the environment and start the backend in PowerShell:
 
 ```powershell
-$env:DB_URL='jdbc:mysql://localhost:3306/queuedesk_db'
+$env:DB_URL='jdbc:mysql://localhost:3306/inventory_db'
 $env:DB_USER='root'
-$env:DB_PASSWORD=[System.Net.NetworkCredential]::new('',(Read-Host 'MySQL password' -AsSecureString)).Password
+$env:DB_PASSWORD=[System.Net.NetworkCredential]::new('',([System.Net.NetworkCredential]::new('',(Read-Host 'MySQL password' -AsSecureString)).Password -AsSecureString)).Password
 $env:JWT_SECRET=[guid]::NewGuid().ToString()+[guid]::NewGuid().ToString()
-$env:ADMIN_PASSWORD=Read-Host 'Choose admin password (8+ characters)'
-$env:STAFF_PASSWORD=Read-Host 'Choose staff password (8+ characters)'
-mvn clean test
-mvn spring-boot:run
+$env:ADMIN_PASSWORD=Read-Host 'Choose admin password' -MaskInput
+$env:STAFF_PASSWORD=Read-Host 'Choose staff password' -MaskInput
+.\mvnw.cmd spring-boot:run
 ```
 
 Use installed Maven (`mvn`) if the Maven Wrapper is unavailable, or `.\mvnw.cmd` in place of `mvn` if the wrapper is present.
@@ -52,14 +51,14 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Open the local URL printed by Vite.
+Frontend: http://localhost:5175. Backend: http://localhost:8082.
 
 ## Testing
 
 Run backend tests from the repository root:
 
 ```powershell
-mvn clean test
+.\mvnw.cmd clean test
 ```
 
 Build the frontend from the `frontend` directory:
@@ -70,11 +69,11 @@ npm.cmd run build
 
 ### Manual verification
 
-Register a customer, book a future slot for today and check in. Sign in as staff to serve and complete the visit. Sign in as admin to add a service. Verify that customers cannot access staff or admin endpoints.
+Create a supplier and product. Record 100 units in and 30 out; verify 70 remain and the example forecast is 7 units. Check that excessive stock-out is rejected. Receive a purchase order for 20 units and verify 90 remain and duplicate receipt is rejected. Verify staff cannot perform admin-only actions.
 
 ## Current Limitations
 
-Cancelled slots remain reserved by the database unique constraint. Staff can select any waiting appointment. Queue updates use polling rather than SSE. Walk-in booking, advanced scheduling, deployment and Flyway migrations are not implemented. Hibernate schema update and the Vite development proxy are intended for local development. The supplied backend test is a context smoke test; API, authorization and concurrency coverage remain future work.
+Forecasting uses a simple moving average, not machine learning. Stock-out is treated as demand, and suggested purchases do not account for open orders. Hibernate schema auto-update is intended for local development. The application is a portfolio prototype, not production hardened.
 
 ## Author
 
