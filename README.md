@@ -1,47 +1,81 @@
 # QueueDesk — Smart Appointment & Queue Management System
 
-A Java 21 / Spring Boot / React / MySQL portfolio starter. Customers register, book half-hour slots, cancel or check in on the appointment date. Staff serve waiting customers and complete visits. Admins add services. JWT bearer authentication and BCrypt password hashing protect the API. Queue updates use five-second polling, not SSE.
+## Overview
 
-## Windows setup
-Extract to a NEW folder. Do not overwrite your existing project. Requires Java 21, Maven 3.9+, Node 22+, MySQL 8 and Git. If Maven is not installed, copy `mvnw.cmd`, `mvnw` and the entire `.mvn` directory from your existing Spring Initializr project into this folder, then substitute ` .\mvnw.cmd` for `mvn` below.
+QueueDesk is a full-stack application for managing scheduled appointments and customer queues. It connects customers, service staff and administrators through role-specific workflows.
 
-Create a fresh database in MySQL Workbench:
+## Features
+
+- Customer registration, half-hour appointment booking and cancellation
+- Check-in on the appointment date
+- Staff queue management and visit completion
+- Administrative service management
+- JWT bearer authentication and BCrypt password hashing
+- Queue refresh every five seconds
+
+## Technology Stack
+
+Java 21, Spring Boot, React, Vite, MySQL, JWT, BCrypt, Maven.
+
+## Local Setup (Windows)
+
+Prerequisites: Java 21, MySQL 8, Node.js 22+, Maven 3.9+ (or Maven Wrapper), Git.
+
+Create the database in MySQL:
+
 ```sql
 CREATE DATABASE IF NOT EXISTS queuedesk_db;
 ```
-In PowerShell at the extracted project root:
+
+From the repository root, configure the environment and start the backend in PowerShell:
+
 ```powershell
 $env:DB_URL='jdbc:mysql://localhost:3306/queuedesk_db'
 $env:DB_USER='root'
-$env:DB_PASSWORD=Read-Host 'MySQL password'
+$env:DB_PASSWORD=[System.Net.NetworkCredential]::new('',(Read-Host 'MySQL password' -AsSecureString)).Password
 $env:JWT_SECRET=[guid]::NewGuid().ToString()+[guid]::NewGuid().ToString()
 $env:ADMIN_PASSWORD=Read-Host 'Choose admin password (8+ characters)'
 $env:STAFF_PASSWORD=Read-Host 'Choose staff password (8+ characters)'
 mvn clean test
 mvn spring-boot:run
 ```
-Use strong distinct passwords. Seed accounts are admin@example.com and staff@example.com; passwords are set only when accounts are first created. Do not commit secrets. Restarting with a new JWT secret invalidates old tokens.
 
-Open a second PowerShell terminal in the root:
+Use installed Maven (`mvn`) if the Maven Wrapper is unavailable, or `.\mvnw.cmd` in place of `mvn` if the wrapper is present.
+
+Demo accounts: `admin@example.com` and `staff@example.com`. Passwords are assigned when the accounts are first created. Use strong, distinct passwords and never commit credentials or JWT secrets. Changing the JWT secret invalidates existing tokens.
+
+In a separate terminal, start the frontend:
+
 ```powershell
 cd frontend
 npm.cmd install
 npm.cmd run dev
 ```
-Open the localhost URL printed by Vite. Register a customer, book a future half-hour slot today, check in, then sign in as staff to serve and complete it. Sign in as admin to add a service. Verify that customers cannot access staff/admin endpoints. Run `npm.cmd run build` to verify the frontend build.
 
-## GitHub
-After verification, create an empty GitHub repository and run from the root:
+Open the local URL printed by Vite.
+
+## Testing
+
+Run backend tests from the repository root:
+
 ```powershell
-git init
-git add .
-git diff --cached --stat
-git commit -m "Initial QueueDesk implementation"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/smart-appointment-queue.git
-git push -u origin main
+mvn clean test
 ```
-Inspect staged files for secrets before committing. Add actual screenshots and verified features to this README.
 
-## Limitations
-This is an unverified starter, not production-ready. Only a context smoke test is supplied; add API, authorization and concurrency tests. Cancelled slots remain reserved by the unique constraint; queue ordering is displayed but staff can choose any waiting appointment. No SSE, walk-in booking, deployment, Flyway migrations or advanced scheduling yet. Uses Hibernate schema update for local development. Frontend uses Vite's development proxy; production hosting requires reverse proxy configuration. Review and test before claiming features on your resume.
+Build the frontend from the `frontend` directory:
+
+```powershell
+npm.cmd run build
+```
+
+### Manual verification
+
+Register a customer, book a future slot for today and check in. Sign in as staff to serve and complete the visit. Sign in as admin to add a service. Verify that customers cannot access staff or admin endpoints.
+
+## Current Limitations
+
+Cancelled slots remain reserved by the database unique constraint. Staff can select any waiting appointment. Queue updates use polling rather than SSE. Walk-in booking, advanced scheduling, deployment and Flyway migrations are not implemented. Hibernate schema update and the Vite development proxy are intended for local development. The supplied backend test is a context smoke test; API, authorization and concurrency coverage remain future work.
+
+## Author
+
+Gopal Krishna Garnaik — [GitHub](https://github.com/gkgarnaik)
